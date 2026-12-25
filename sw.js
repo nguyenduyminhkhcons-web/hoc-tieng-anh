@@ -1,5 +1,5 @@
 // Giữ app trong máy để chạy không cần mạng. Có bản mới thì tự tải, lần mở sau sẽ dùng.
-const C = 'hoc-tieng-anh-f4443c0460', FILES = ['./', 'index.html', 'cuu-thu.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const C = 'hoc-tieng-anh-c3ed3e67a1', FILES = ['./', 'index.html', 'cuu-thu.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('hoc-tieng-anh-') && x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
