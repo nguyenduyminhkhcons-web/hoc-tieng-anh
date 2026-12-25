@@ -100,6 +100,10 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;width:8.4r
 #toast{position:fixed;z-index:9;left:50%;top:calc(1.4rem + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:1.4rem;background:#22304A;color:#fff;font:700 2.8rem Baloo;padding:.8rem 3rem .8rem 1.6rem;border-radius:5rem;white-space:nowrap;pointer-events:none}#toast .bot{height:6.6rem;width:auto}
 #sum b{font-size:3rem}#sum u{text-decoration:none;color:#1D6FC4}.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:1rem}.keys button{height:6.4rem;border-radius:1.6rem;background:#EAF0F7;font-size:2.6rem;font-weight:700}
 body:has(#toast) .left{visibility:hidden}
+
+.quest{background:#2E9E6B;color:#fff;flex:1.5}.quest .go i{background:#fff;color:#2E9E6B}.quest .bot{width:18rem;height:20rem}.home #learn .pic{width:12rem;height:12rem}.home #learn .go{flex-direction:row;gap:2rem;font-size:3rem}.home #learn .go i{width:9rem;height:9rem;font-size:5rem}.home .tiles button{height:17rem}.home .tiles .pic,.home .tiles .bot{width:9.6rem;height:9.6rem}.home .tiles .two .pic{width:6rem;height:6rem;margin:1.8rem 0}
+.tall #app.home>main .big{flex-direction:row}.tall .quest .trio .pic{width:15rem;height:15rem}.tall .quest .trio .bot{width:14rem;height:17rem}.tall .quest .trio{flex-wrap:wrap;width:34rem;gap:1.4rem}
+.quest .go,.home #learn .go{white-space:nowrap}.quest .trio .pic{width:16rem;height:16rem}.tall #app.home>main .big{padding:0 4rem}.tall .home #learn .pic{width:10rem;height:10rem}.tall .home #learn .trio{gap:1.4rem}
 </style>
 </head>
 <body>
@@ -440,7 +444,8 @@ const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => 
 const stage = $('#app'), cap = (s) => s[0].toUpperCase() + s.slice(1), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let S, saveBad = false, n = 0;
 function readStore() { try { return localStorage.getItem(KEY); } catch (e) { saveBad = true; return null; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); saveBad = false; } catch (e) { saveBad = true; } }
+let gone = false;
+function save() { if (gone) return; try { localStorage.setItem(KEY, JSON.stringify(S)); saveBad = false; } catch (e) { saveBad = true; } }
 S = Engine.load(readStore(), IDS);
 { let r = {}; try { r = JSON.parse(readStore()).robot || {}; } catch (e) { /* chưa có */ }
   const n = (x, m) => (Number.isInteger(x) && x >= 0 && x < m ? x : 0); S.robot = { h: n(r.h, 3), c: n(r.c, 4), l: n(r.l, 3) };
@@ -498,9 +503,11 @@ const done = () => Engine.timeUp(S, Date.now());
 function home() {
   if (done()) return sleep();
   show('home', `<header><h1>Chào ${TEN_BE}!</h1><b class="left" id="left">${leftText()}</b><button class="hold" id="gate"><i></i><span>${ic('lock')} Ba mẹ (giữ 3 giây)</span></button></header>
-  <main><button class="big" id="learn"><span class="trio">${Engine.lesson(S, IDS).all.slice(0, 3).map((x) => pic(x)).join('')}</span><span class="go"><i>${ic('play')}</i>Học hôm nay</span></button>
+  <main><button class="big quest" id="quest"><span class="trio">${bot(S.robot, 'fly')}${pic('cat')}${pic('frog')}${pic('duck')}</span><span class="go"><i>${ic('play')}</i>Đi cứu thú</span></button>
+  <button class="big" id="learn"><span class="trio">${Engine.lesson(S, IDS).all.slice(0, 3).map((x) => pic(x)).join('')}</span><span class="go"><i>${ic('play')}</i>Học hôm nay</span></button>
   <div class="tiles"><button data-t="friend"><span class="badge">${bot(S.robot)}<i>${ic('chat')}</i></span>Nói chuyện</button><button data-t="command"><span class="badge">${bot(S.robot, 'fly')}<i class="g2">${ic('mic')}</i></span>Ra lệnh</button><button data-t="shop">${pic('robot')}Lắp robot</button>
   <button data-t="shadow"><span class="two">${pic('frog')}${pic('frog', 'dark')}</span>Tìm bóng</button><button data-t="draw">${pic('pencil')}Bé vẽ</button><button data-t="album">${pic('excavator')}Hình thưởng</button></div></main>`);
+  $('#quest').onclick = () => { save(); location.href = 'cuu-thu.html'; };
   $('#learn').onclick = () => { Sound.wake(); lesson(); };
   const go = { friend, command, shop, draw, shadow: () => shadowFree(), album };
   $$('[data-t]').forEach((b) => (b.onclick = () => { Sound.wake(); go[b.dataset.t](); }));
@@ -933,6 +940,8 @@ addEventListener('resize', fit); fit();
 setInterval(clock, 1000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); Sound.stop(); recCtl.stop && recCtl.stop(); } });
 addEventListener('pagehide', save);
+// Quay lại từ game bằng nút lùi: đọc lại giờ chơi game vừa ghi, không ghi đè bằng số cũ.
+addEventListener('pageshow', (e) => { if (e.persisted) { gone = true; location.reload(); } });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
